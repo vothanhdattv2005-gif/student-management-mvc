@@ -26,4 +26,31 @@ class ClassModel {
         $stmt->execute();
         return $stmt->fetch();
     }
+    public function create($code, $name, $major) {
+        $stmt = $this->db->getConnection()->prepare("INSERT INTO classes (class_code,class_name,major_code) VALUES (?,?,?)");
+        return $stmt->execute([$code,$name,$major]);
+    }
+    public function update($code, $name, $major) {
+        $stmt = $this->db->getConnection()->prepare("UPDATE classes SET class_name=?, major_code=? WHERE class_code=?");
+        return $stmt->execute([$name,$major,$code]);
+    }
+    public function delete($code) {
+        $pdo = $this->db->getConnection();
+        $pdo->beginTransaction();
+        try {
+            $lock = $pdo->prepare("SELECT class_code FROM classes WHERE class_code=? FOR UPDATE");
+            $lock->execute([$code]);
+            if (!$lock->fetch()) { $pdo->rollBack(); return false; }
+            $check = $pdo->prepare("SELECT COUNT(*) FROM students WHERE class_code=?");
+            $check->execute([$code]);
+            if ($check->fetchColumn() > 0) { $pdo->rollBack(); return false; }
+            $stmt = $pdo->prepare("DELETE FROM classes WHERE class_code=?");
+            $stmt->execute([$code]);
+            $pdo->commit();
+            return true;
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $e;
+        }
+    }
 }

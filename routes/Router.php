@@ -12,6 +12,18 @@ class Router {
         $this->addRoute('student-create', 'StudentController', 'create');
         $this->addRoute('student-edit',   'StudentController', 'edit');
         $this->addRoute('student-delete', 'StudentController', 'delete');
+        $this->addRoute('classes', 'ClassController', 'index');
+        $this->addRoute('class-create', 'ClassController', 'create');
+        $this->addRoute('class-edit', 'ClassController', 'edit');
+        $this->addRoute('class-delete', 'ClassController', 'delete');
+        $this->addRoute('majors', 'MajorController', 'index');
+        $this->addRoute('major-create', 'MajorController', 'create');
+        $this->addRoute('major-edit', 'MajorController', 'edit');
+        $this->addRoute('major-delete', 'MajorController', 'delete');
+        $this->addRoute('users', 'UserController', 'index');
+        $this->addRoute('user-create', 'UserController', 'create');
+        $this->addRoute('user-edit', 'UserController', 'edit');
+        $this->addRoute('user-delete', 'UserController', 'delete');
     }
     private function addRoute($action, $controller, $method) {
         $this->routes[$action] = [
@@ -21,6 +33,13 @@ class Router {
     }
 /* Bộ điều hướng (Router / Dispatcher): Đọc URL, xác định gọi Controller, chạy phương thức (method) và truyền tham số cần thiết */
     public function dispatch() {
+        if (session_status() === PHP_SESSION_NONE) session_start();
+        if (isset($_SESSION['user'])) {
+            require_once __DIR__.'/../app/models/UserModel.php';
+            $current = (new UserModel(new DataBase()))->findById($_SESSION['user']['username']);
+            if (!$current) { unset($_SESSION['user']); header('Location: index.php?action=login'); exit; }
+            $_SESSION['user']['role'] = $current['role'];
+        }
         $action = isset($_GET['action']) ? $_GET['action'] : 'students';
         if (array_key_exists($action, $this->routes)) {
             $controllerName = $this->routes[$action]['controller'];

@@ -20,4 +20,8 @@ class UserModel {
         }
         return false;
     }
+public function all() { return $this->db->getConnection()->query("SELECT username, role FROM users ORDER BY username")->fetchAll(); }
+public function findById($id) { $q=$this->db->getConnection()->prepare("SELECT username, role FROM users WHERE username=?"); $q->execute([$id]); return $q->fetch(); }
+public function save($id,$data,$editing) { $pdo=$this->db->getConnection(); if (!$editing) { $q=$pdo->prepare("INSERT INTO users (username,role,password) VALUES (?,?,?)"); return $q->execute([$id,$data['role'],password_hash($data['password'],PASSWORD_DEFAULT)]); } if ($data['password'] !== '') { $q=$pdo->prepare("UPDATE users SET role=?,password=? WHERE username=?"); return $q->execute([$data['role'],password_hash($data['password'],PASSWORD_DEFAULT),$id]); } $q=$pdo->prepare("UPDATE users SET role=? WHERE username=?"); return $q->execute([$data['role'],$id]); }
+public function delete($id) { $q=$this->db->getConnection()->prepare("DELETE FROM users WHERE username=?"); $q->execute([$id]); return $q->rowCount()>0; }
 }

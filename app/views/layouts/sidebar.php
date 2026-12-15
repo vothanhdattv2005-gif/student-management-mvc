@@ -4,6 +4,8 @@
             Tất cả Sinh viên
         </a>
     </div>
+    <div class="list-group mb-4"><a href="index.php?action=classes" class="list-group-item list-group-item-action <?= ($_GET['action'] ?? '') === 'classes' ? 'active' : '' ?>">Quản lý lớp</a></div>
+    <div class="list-group mb-4"><a class="list-group-item list-group-item-action" href="index.php?action=majors">Quản lý chuyên ngành</a><?php if($_SESSION['user']['role']==='admin'): ?><a class="list-group-item list-group-item-action" href="index.php?action=users">Quản lý người dùng</a><?php endif; ?></div>
     <div class="card">
         <div class="card-header bg-secondary text-white fw-bold">
             Lọc theo Lớp
